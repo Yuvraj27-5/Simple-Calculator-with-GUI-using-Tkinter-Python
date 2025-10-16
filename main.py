@@ -1,74 +1,58 @@
-from tkinter import *
-expr = ""  # Global expression string
+import tkinter as tk
 
-def press(key):
-    global expr
-    expr += str(key)
-    display.set(expr)
+class Calculator:
+    def __init__(self, master):
+        self.master = master
+        master.title("Calculator")
 
-def equal():
-    global expr
-    try:
-        result = str(eval(expr))
-        display.set(result)
-        expr = ""
-    except:
-        display.set("error")
-        expr = ""
+        # Create the entry field
+        self.entry = tk.Entry(master, width=30, justify='right', font=('Arial', 16))
+        self.entry.grid(row=0, column=0, columnspan=4, padx=10, pady=10)
 
-def clear():
-    global expr
-    expr = ""
-    display.set("")
+        # Create the buttons
+        self.create_button("1", 1, 0)
+        self.create_button("2", 1, 1)
+        self.create_button("3", 1, 2)
+        self.create_button("4", 2, 0)
+        self.create_button("5", 2, 1)
+        self.create_button("6", 2, 2)
+        self.create_button("7", 3, 0)
+        self.create_button("8", 3, 1)
+        self.create_button("9", 3, 2)
+        self.create_button("0", 4, 1)
+        self.create_button(".", 4, 2)
 
-if __name__ == "__main__":
-    root = Tk()
-    root.configure(bg="light green")
-    root.title("Simple Calculator")
-    root.geometry("270x150")
+        self.create_button("+", 1, 3)
+        self.create_button("-", 2, 3)
+        self.create_button("*", 3, 3)
+        self.create_button("/", 4, 3)
 
-    display = StringVar()
-    entry = Entry(root, textvariable=display)
-    entry.grid(columnspan=4, ipadx=70)
+        self.create_button("=", 4, 0)
+        self.create_button("C", 5, 0)
+        self.create_button("CE", 5, 1)
+        self.create_button("(", 5, 2)
+        self.create_button(")", 5, 3)
 
-    # Number buttons
-    btn1 = Button(root, text='1', fg='black', bg='red', command=lambda: press(1), height=1, width=7)
-    btn1.grid(row=2, column=0)
-    btn2 = Button(root, text='2', fg='black', bg='red', command=lambda: press(2), height=1, width=7)
-    btn2.grid(row=2, column=1)
-    btn3 = Button(root, text='3', fg='black', bg='red', command=lambda: press(3), height=1, width=7)
-    btn3.grid(row=2, column=2)
-    btn4 = Button(root, text='4', fg='black', bg='red', command=lambda: press(4), height=1, width=7)
-    btn4.grid(row=3, column=0)
-    btn5 = Button(root, text='5', fg='black', bg='red', command=lambda: press(5), height=1, width=7)
-    btn5.grid(row=3, column=1)
-    btn6 = Button(root, text='6', fg='black', bg='red', command=lambda: press(6), height=1, width=7)
-    btn6.grid(row=3, column=2)
-    btn7 = Button(root, text='7', fg='black', bg='red', command=lambda: press(7), height=1, width=7)
-    btn7.grid(row=4, column=0)
-    btn8 = Button(root, text='8', fg='black', bg='red', command=lambda: press(8), height=1, width=7)
-    btn8.grid(row=4, column=1)
-    btn9 = Button(root, text='9', fg='black', bg='red', command=lambda: press(9), height=1, width=7)
-    btn9.grid(row=4, column=2)
-    btn0 = Button(root, text='0', fg='black', bg='red', command=lambda: press(0), height=1, width=7)
-    btn0.grid(row=5, column=0)
+    def create_button(self, text, row, column):
+        button = tk.Button(self.master, text=text, width=5, height=2, font=('Arial', 16), command=lambda: self.button_click(text))
+        button.grid(row=row, column=column, padx=5, pady=5)
 
-    # Operator buttons
-    plus = Button(root, text='+', fg='black', bg='red', command=lambda: press('+'), height=1, width=7)
-    plus.grid(row=2, column=3)
-    minus = Button(root, text='-', fg='black', bg='red', command=lambda: press('-'), height=1, width=7)
-    minus.grid(row=3, column=3)
-    mult = Button(root, text='*', fg='black', bg='red', command=lambda: press('*'), height=1, width=7)
-    mult.grid(row=4, column=3)
-    div = Button(root, text='/', fg='black', bg='red', command=lambda: press('/'), height=1, width=7)
-    div.grid(row=5, column=3)
+    def button_click(self, text):
+        if text == "=":
+            try:
+                result = str(eval(self.entry.get()))
+                self.entry.delete(0, tk.END)
+                self.entry.insert(0, result)
+            except:
+                self.entry.delete(0, tk.END)
+                self.entry.insert(0, "Error")
+        elif text == "C":
+            self.entry.delete(0, tk.END)
+        elif text == "CE":
+            self.entry.delete(len(self.entry.get())-1, tk.END)
+        else:
+            self.entry.insert(tk.END, text)
 
-    # Other buttons
-    eq = Button(root, text='=', fg='black', bg='red', command=equal, height=1, width=7)
-    eq.grid(row=5, column=2)
-    clr = Button(root, text='Clear', fg='black', bg='red', command=clear, height=1, width=7)
-    clr.grid(row=5, column=1)
-    dot = Button(root, text='.', fg='black', bg='red', command=lambda: press('.'), height=1, width=7)
-    dot.grid(row=6, column=0)
-
-    root.mainloop()
+root = tk.Tk()
+calculator = Calculator(root)
+root.mainloop()
